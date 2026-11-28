@@ -36,19 +36,19 @@ some-folder\
    ```
    py -3 ..\pcrecomp\tools\disasm\disasm32.py work\CRAZY_TAXI_PC.EXE -o work\functions.json
    ```
-   Expected, at the end (pcrecomp-stp c3fe185):
+   Expected, at the end (pcrecomp main, 2026-11-28):
    ```
-   [*] Functions: 8509  (thunks=4, leaves=2664)
-   [*] Byte coverage: 758,207 / 786,432 (96.4% of code range)
+   [*] Functions: 8483  (thunks=4, leaves=2650)
+   [*] Byte coverage: 757,197 / 786,432 (96.3% of code range)
    ```
 4. Recompile to C (about ten minutes):
    ```
    py -3 run_lift.py --all
    ```
-   Expected:
+   Expected (the time is a netlab builder's; a desktop takes minutes):
    ```
-     lifted 8510   not-lifted stubs 0   errors 0   no terminator 95
-     2,368,209 lines of C in 22 files, 575.5s
+     lifted 8485   not-lifted stubs 0   errors 0   no terminator 91
+     2,221,262 lines of C in 22 files, 21.6s
    ```
 5. Build (about 10 minutes the first time):
    ```

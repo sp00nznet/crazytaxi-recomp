@@ -28,6 +28,7 @@ endif()
 
 add_executable(crazytaxi
   src/runtime/host.c
+  src/runtime/pad.c
   ${PCRECOMP}/runtime/native32/native32.c
   ${PCRECOMP}/runtime/recomp32/image_loader.c
   ${PCRECOMP}/runtime/recomp32/recomp_trace.c
@@ -43,8 +44,13 @@ target_link_options(crazytaxi PRIVATE /BASE:0x60000000 /FIXED:NO /DYNAMICBASE:NO
                                        /MANIFESTUAC:NO /MANIFEST:NO)
 set(GEN_OPT "/O2" CACHE STRING "optimisation for the generated C")
 set_source_files_properties(${GEN_SOURCES} PROPERTIES COMPILE_OPTIONS "/w;${GEN_OPT}")
-set_source_files_properties(src/runtime/host.c PROPERTIES COMPILE_OPTIONS "/W3")
+set_source_files_properties(src/runtime/host.c src/runtime/pad.c PROPERTIES COMPILE_OPTIONS "/W3")
 target_link_libraries(crazytaxi PRIVATE user32 gdi32 kernel32 ole32 uuid dxguid winmm ws2_32 dinput8)
+# pcrecomp's shared presenter (docs/PRESENT.md): the window's F10 menu, F11,
+# its place, the ini and the pad. The game draws the window itself
+# (present_attach).
+include(${PCRECOMP}/cmake/pcrecomp_present.cmake)
+pcrecomp_present(crazytaxi)
 
 option(CT_TRACE "record a ring buffer of lifted function entries" OFF)
 if(CT_TRACE)

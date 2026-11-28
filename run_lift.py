@@ -38,7 +38,13 @@ MODULES = [
 ]
 
 # Entries the catalog does not find (seed_from_log.py from runs).
-RUN_SEEDS = []
+RUN_SEEDS = [
+    # sub_0046DBB0 builds a table of a state machine's handlers on its stack
+    # (`mov [esp + 0x14], 0x46e6d0`, ...) and calls the one for the state;
+    # disasm32 has every handler but this one, and a run that reached the
+    # state skipped it ("ICALL: unresolved VA 0x0046E6D0", hundreds a run).
+    0x0046E6D0,
+]
 
 DATA_IN_CODE = []
 
@@ -54,8 +60,31 @@ PATCHES = {
     # pushed, so the host does it: registers from the buffer, then back into
     # the lifted frame that called setjmp (HotD2's hotd_longjmp).
     0x004B0214: 'RECOMP_REGS_OUT(); ct_longjmp(ebx, MEM32(esp + 8));',
+    # ---- the remaster (src/runtime/host.c; --classic leaves the game as it was) ----
+    # The screen size (sub_00408DA0 sets 0x4F3104, 0x4F3108 from TAXI.CFG's
+    # resolution index, 640x480 without one): the remaster's.
+    0x0040912C: 'ct_game_res(); /* remaster: resolution, host.c */',
+    # The 2D scale it derives from the width (0x5BBC08, and the 2D vertex
+    # offset 0x4F30EC times it): from the height, so 2D keeps its shape.
+    0x004091AF: 'ct_2d_scale(); /* remaster: 2D at any aspect, host.c */',
+    # A sprite's four vertices, built (sub_00428E30): to where the 4:3 layout
+    # anchors it on a wider screen.
+    0x004295C9: 'ct_sprite(esi, edi); /* remaster: HUD anchors, host.c */',
+    # A glyph of text's four vertices, built (sub_00465780): the same.
+    0x004659E8: 'ct_glyph(eax); /* remaster: HUD anchors, host.c */',
+    # A 3D point projected into the 640x480 layout (sub_00423110, after its
+    # y): what the game puts over the world (the fare's countdown, a
+    # customer's marker) starts from here.
+    0x0042314B: 'ct_projected(esi); /* remaster: HUD anchors, host.c */',
+    # The game's pad (sub_00421CB0, after its triggers, at both exits): the
+    # Xbox pad's stick and triggers merged in (pad.c).
+    0x00422C3B: 'ct_pad_merge(); /* remaster: the pad, pad.c */',
+    0x00422C4C: 'ct_pad_merge(); /* remaster: the pad, pad.c */',
 }
-PATCH_DECLS = 'void ct_longjmp(uint32_t jb, uint32_t val);\n'
+PATCH_DECLS = ('void ct_longjmp(uint32_t jb, uint32_t val);\n'
+               'void ct_game_res(void);\nvoid ct_2d_scale(void);\nvoid ct_sprite(uint32_t esi, uint32_t edi);\n'
+               'void ct_glyph(uint32_t eax);\nvoid ct_projected(uint32_t out);\n'
+               'void ct_pad_merge(void);\n')
 
 # MSVC's setjmp (_setjmp3). Each call to it gets a landing pad: a label just
 # after the call, which ct_longjmp resumes at (ct_setjmp_resume[]).

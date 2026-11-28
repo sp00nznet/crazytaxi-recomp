@@ -3,7 +3,7 @@
   "repo": "sp00nznet/crazytaxi-recomp",
   "accent": "#f2c200",
   "note": {
-    "windows": "The build takes about 15 minutes and 2 GB. Python and the Visual Studio Build Tools are installed if they are missing; the Build Tools are about 3 GB and add 15 to 30 minutes, and Windows asks for permission once. It plays with the keyboard: Enter starts, A decides, the arrows drive."
+    "windows": "The build takes about 15 minutes and 2 GB. Python and the Visual Studio Build Tools are installed if they are missing; the Build Tools are about 3 GB and add 15 to 30 minutes, and Windows asks for permission once. It plays with the keyboard (Enter starts, A decides, the arrows drive) or an Xbox pad, in a window of any size; F10 has the settings, F11 is fullscreen."
   },
   "game": {
     "name": "Crazy Taxi (PC)",
